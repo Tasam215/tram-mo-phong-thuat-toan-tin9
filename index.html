@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trạm Mô Phỏng Thuật Toán & Cấu Trúc Điều Khiển - Tin học 9</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --secondary: #1d4ed8;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --success: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #134e4a 0%, #0f766e 55%, #0284c7 100%);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-size: 1.62rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: var(--card);
+      padding: 8px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 210px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: #f8fafc;
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    /* Flowchart / Code blocks */
+    .flow-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .node {
+      width: 88%;
+      max-width: 420px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      background: #fff;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.93rem;
+      transition: all 0.2s ease;
+    }
+
+    .node.oval {
+      border-radius: 999px;
+      background: #eff6ff;
+      border-color: #3b82f6;
+      width: 60%;
+    }
+
+    .node.diamond {
+      background: #fefce8;
+      border-color: #eab308;
+      border-style: dashed;
+    }
+
+    .node.active-step {
+      background: #fef08a !important;
+      border-color: #d97706 !important;
+      border-style: solid !important;
+      transform: scale(1.03);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+    }
+
+    .arrow {
+      font-size: 1.1rem;
+      color: #64748b;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    /* Buttons & Controls */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .btn {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+    }
+
+    select, input[type="number"] {
+      padding: 8px 10px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 0.94rem;
+    }
+
+    /* Trace Table */
+    .table-wrap {
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    th {
+      background: #f0fdfa;
+      color: #115e59;
+      position: sticky;
+      top: 0;
+    }
+
+    .status-log {
+      background: #eff6ff;
+      border-left: 4px solid var(--secondary);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* Tab 2: Robot Grid */
+    .grid-board {
+      display: grid;
+      grid-template-columns: repeat(5, 64px);
+      grid-template-rows: repeat(5, 64px);
+      gap: 4px;
+      justify-content: center;
+      background: #cbd5e1;
+      padding: 8px;
+      border-radius: 12px;
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+    .cell {
+      background: #fff;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      position: relative;
+    }
+
+    .cell.wall {
+      background: #334155;
+      color: #fff;
+      font-size: 1.3rem;
+    }
+
+    .cell.goal {
+      background: #dcfce7;
+      border: 2px solid #16a34a;
+    }
+
+    .cell.visited {
+      background: #f0fdfa;
+    }
+
+    .block-ui {
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.94rem;
+    }
+
+    .block-inner {
+      background: #fff;
+      border-left: 4px solid #0284c7;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+    }
+
+    /* Tab 3: AI Error & Quiz */
+    .ai-case {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+      background: #f8fafc;
+    }
+
+    .ai-solution {
+      background: #fff;
+      border: 1px dashed #94a3b8;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+
+    .step-option {
+      display: block;
+      padding: 8px 12px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+
+    .step-option:hover {
+      background: #f0fdfa;
+      border-color: #5eead4;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .feedback.err {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .quiz-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 0;
+    }
+
+    .quiz-opts label {
+      display: block;
+      margin: 5px 0;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .score-banner {
+      background: #f0fdfa;
+      border: 1.5px solid #5eead4;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-weight: 700;
+      color: #115e59;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">HỌC LIỆU SỐ TIN HỌC 9 • TỔ KHTN THCS VĨNH NIỆM</div>
+  <h1>Trạm Mô Phỏng Thuật Toán &amp; Cấu Trúc Điều Khiển</h1>
+  <p>Chủ đề 5: Giải quyết vấn đề với sự trợ giúp của máy tính (Tuần tự • Rẽ nhánh • Lặp)</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)">
+      ⚙️ Khu 1: Chạy từng bước Sơ đồ khối
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab2', this)">
+      🤖 Khu 2: Lập trình Robot rẽ nhánh
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab3', this)">
+      🕵️ Khu 3: Bắt lỗi thuật toán &amp; Luyện tập
+    </button>
+  </div>
+
+  <!-- TAB 1: STEP-BY-STEP ALGORITHM DEBUGGER -->
+  <div id="tab1" class="tab-panel active">
+    <div class="lab-grid">
+      <div class="card">
+        <h2>Sơ đồ thuật toán: Tính tổng các số chẵn từ 1 đến N</h2>
+        <div class="flow-box">
+          <div class="node oval" id="step0">Bắt đầu</div>
+          <div class="arrow">↓</div>
+          <div class="node" id="step1">Bước 1: Nhập số nguyên dương N; Gán S ← 0, i ← 1</div>
+          <div class="arrow">↓</div>
+          <div class="node diamond" id="step2">Bước 2: Kiểm tra điều kiện (i ≤ N)?<br><small>(Đúng → Bước 3 | Sai → Bước 5)</small></div>
+          <div class="arrow">↓ (Nếu Đúng)</div>
+          <div class="node diamond" id="step3">Bước 3: Kiểm tra (i chia hết cho 2)?<br><small>(Nếu Đúng thì S ← S + i)</small></div>
+          <div class="arrow">↓</div>
+          <div class="node" id="step4">Bước 4: Tăng biến đếm i ← i + 1 (Quay lại Bước 2)</div>
+          <div class="arrow">↓ (Khi i &gt; N ở Bước 2)</div>
+          <div class="node oval" id="step5">Bước 5: Thông báo tổng S và Kết thúc</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Bảng điều khiển &amp; Theo dõi giá trị biến (Trace Table)</h2>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <label for="inputN"><b>Nhập giá trị N (từ 2 đến 8):</b></label>
+          <input type="number" id="inputN" min="2" max="8" value="4" style="width: 75px;" onchange="resetAlgo()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="stepAlgo()">▶️ Chạy 1 bước</button>
+          <button class="btn btn-secondary" onclick="runAllAlgo()">⏩ Chạy hết</button>
+          <button class="btn btn-outline" onclick="resetAlgo()">🔄 Làm lại</button>
+        </div>
+
+        <div class="status-log" id="algoLog">
+          Nhấn <b>"Chạy 1 bước"</b> để quan sát máy tính thực thi từng khối lệnh.
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lần lặp</th>
+                <th>Giá trị i</th>
+                <th>Điều kiện i ≤ N</th>
+                <th>i chia hết cho 2?</th>
+                <th>Tổng S sau bước</th>
+              </tr>
+            </thead>
+            <tbody id="traceBody">
+              <tr><td colspan="5" style="color: #64748b;">Chưa có dữ liệu chạy...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ROBOT CONDITIONAL & LOOP SANDBOX -->
+  <div id="tab2" class="tab-panel">
+    <div class="lab-grid">
+      <div class="card">
+        <h2>Bản đồ "Robot Phân Loại Rác Xanh" (5 × 5)</h2>
+        <div class="grid-board" id="robotGrid"></div>
+        <p style="text-align: center; font-size: 0.88rem; color: var(--muted); margin-top: 10px;">
+          🤖 Robot xuất phát ở ô trên cùng bên trái • 🧱 Tường chắn • ♻️ Thùng rác đích
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Lắp ghép cấu trúc Lặp &amp; Rẽ nhánh cho Robot</h2>
+        <p style="font-size: 0.92rem; color: var(--muted); margin-bottom: 10px;">
+          Chọn tham số đúng để Robot tự động né tường và di chuyển tới <b>♻️ Thùng rác đích</b> ở góc dưới bên phải:
+        </p>
+
+        <div class="block-ui">
+          <b>Lặp lại</b>
+          <select id="loopCount">
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="8" selected>8</option>
+            <option value="10">10</option>
+          </select>
+          <b>lần:</b>
+
+          <div class="block-inner">
+            <p><b>Nếu</b> phía trước có 🧱 tường chắn <b>thì:</b></p>
+            <div style="margin: 6px 0 10px 14px;">
+              → Quay hướng:
+              <select id="ifBlockedAction">
+                <option value="right">Rẽ phải (↓)</option>
+                <option value="left">Rẽ trái (↑)</option>
+                <option value="stay">Đứng yên</option>
+              </select>
+            </div>
+            <p><b>Ngược lại</b> (đường trống) <b>thì:</b></p>
+            <div style="margin: 6px 0 0 14px;">
+              → Thực hiện:
+              <select id="ifClearAction">
+                <option value="move">Tiến thẳng 1 bước</option>
+                <option value="turn">Chỉ xoay vòng tại chỗ</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="runRobot()">🚀 Chạy chương trình Robot</button>
+          <button class="btn btn-outline" onclick="resetRobot()">🔄 Đặt lại vị trí ban đầu</button>
+        </div>
+        <div id="robotFeedback" class="feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AI ERROR CATCHING & QUIZ -->
+  <div id="tab3" class="tab-panel">
+    <div class="card" style="margin-bottom: 20px;">
+      <h2>Phần 1: Thử thách "Bắt lỗi thuật toán AI"</h2>
+      <p style="font-size: 0.93rem; color: var(--muted); margin-bottom: 14px;">
+        Một trợ lý AI viết thuật toán giải bài toán Tin học 9 nhưng mắc lỗi logic. Em hãy <b>bấm chọn bước bị sai</b>:
+      </p>
+
+      <div class="ai-case">
+        <h3>Tình huống 1: Viết thuật toán tính tích $P = 1 \times 2 \times 3 \times \dots \times N$</h3>
+        <div class="ai-solution">
+          <label class="step-option"><input type="radio" name="ai1" value="1"> Bước 1: Nhập số nguyên dương $N$. Gán $P \leftarrow 1$, $i \leftarrow 1$.</label>
+          <label class="step-option"><input type="radio" name="ai1" value="2"> Bước 2: Nếu $i \le N$ thì thực hiện Bước 3; ngược lại chuyển tới Bước 4.</label>
+          <label class="step-option"><input type="radio" name="ai1" value="3"> Bước 3: Gán $P \leftarrow P \times i$, sau đó quay lại Bước 2.</label>
+          <label class="step-option"><input type="radio" name="ai1" value="4"> Bước 4: Thông báo giá trị $P$ và kết thúc.</label>
+        </div>
+        <button class="btn btn-primary" onclick="checkAICase(1, '3', 'Chính xác! Bước 3 thiếu câu lệnh tăng biến đếm (i ← i + 1). Nếu không tăng i thì i mãi bằng 1 và vòng lặp chạy vô hạn không bao giờ dừng!')">Kiểm tra bắt lỗi</button>
+        <div id="aiFeedback1" class="feedback"></div>
+      </div>
+
+      <div class="ai-case">
+        <h3>Tình huống 2: Xếp loại học lực theo điểm trung bình $D$</h3>
+        <div class="ai-solution">
+          <label class="step-option"><input type="radio" name="ai2" value="1"> Bước 1: Nhập điểm trung bình $D$ ($0 \le D \le 10$).</label>
+          <label class="step-option"><input type="radio" name="ai2" value="2"> Bước 2: Nếu $D \ge 5.0$ thì thông báo "Đạt", ngược lại thông báo "Chưa đạt".</label>
+          <label class="step-option"><input type="radio" name="ai2" value="3"> Bước 3: Nếu $D \ge 8.0$ thì thông báo thêm "Giỏi" (không dùng cấu trúc lồng nhau).</label>
+        </div>
+        <button class="btn btn-primary" onclick="checkAICase(2, '3', 'Chính xác! Với D = 9.0, máy tính sẽ in ra cả hai thông báo \"Đạt\" và \"Giỏi\" do tách rời hai câu lệnh rẽ nhánh thay vì lồng ghép điều kiện từ cao xuống thấp.')">Kiểm tra bắt lỗi</button>
+        <div id="aiFeedback2" class="feedback"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Phần 2: Luyện tập nhanh chuẩn cấu trúc mới (Tự chấm điểm)</h2>
+
+      <div class="quiz-item">
+        <div style="font-weight: 600; margin-bottom: 6px;">Câu 1 (Trắc nghiệm): Cấu trúc nào được dùng khi cần thực hiện lặp đi lặp lại một công việc cho đến khi thỏa mãn điều kiện dừng?</div>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q1" value="A"> A. Cấu trúc tuần tự</label>
+          <label><input type="radio" name="q1" value="B"> B. Cấu trúc rẽ nhánh dạng thiếu</label>
+          <label><input type="radio" name="q1" value="C"> C. Cấu trúc lặp</label>
+          <label><input type="radio" name="q1" value="D"> D. Cấu trúc gán giá trị</label>
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div style="font-weight: 600; margin-bottom: 6px;">Câu 2 (Trắc nghiệm): Cho đoạn thuật toán: <code>S ← 0; i ← 1; Lặp khi i ≤ 3: { S ← S + i; i ← i + 1 }</code>. Sau khi kết thúc, giá trị của <code>S</code> bằng bao nhiêu?</div>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q2" value="A"> A. 3</label>
+          <label><input type="radio" name="q2" value="B"> B. 6</label>
+          <label><input type="radio" name="q2" value="C"> C. 10</label>
+          <label><input type="radio" name="q2" value="D"> D. 0</label>
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div style="font-weight: 600; margin-bottom: 6px;">Câu 3 (Đúng / Sai): Trong cấu trúc rẽ nhánh dạng đủ (Nếu &lt;điều kiện&gt; thì &lt;việc 1&gt; ngược lại &lt;việc 2&gt;), máy tính có thể thực hiện đồng thời cả &lt;việc 1&gt; và &lt;việc 2&gt; trong một lần kiểm tra.</div>
+        <div class="quiz-opts">
+          <label><input type="radio" name="q3" value="D"> Đúng</label>
+          <label><input type="radio" name="q3" value="S"> Sai</label>
+        </div>
+      </div>
+
+      <div class="quiz-item">
+        <div style="font-weight: 600; margin-bottom: 6px;">Câu 4 (Trả lời ngắn): Với thuật toán ở Khu 1 (tính tổng các số chẵn từ 1 đến N), nếu nhập N = 6 thì kết quả S bằng bao nhiêu?</div>
+        <input type="number" id="q4Input" placeholder="Nhập đáp số..." style="width: 140px;" />
+      </div>
+
+      <div style="margin-top: 16px;">
+        <button class="btn btn-primary" onclick="gradeQuiz()">Nộp bài &amp; Xem điểm</button>
+      </div>
+      <div id="quizScoreBanner" class="score-banner"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ================= TAB NAVIGATION ================= */
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'tab2') renderRobotGrid();
+  }
+
+  /* ================= TAB 1: STEP-BY-STEP DEBUGGER ================= */
+  let currentStep = 0;
+  let N = 4;
+  let iVal = 1;
+  let sVal = 0;
+  let loopIter = 0;
+  let finished = false;
+
+  function highlightStep(stepNum) {
+    for (let k = 0; k <= 5; k++) {
+      document.getElementById('step' + k).classList.remove('active-step');
+    }
+    document.getElementById('step' + stepNum).classList.add('active-step');
+  }
+
+  function resetAlgo() {
+    N = Math.max(2, Math.min(8, parseInt(document.getElementById('inputN').value, 10) || 4));
+    document.getElementById('inputN').value = N;
+    currentStep = 0;
+    iVal = 1;
+    sVal = 0;
+    loopIter = 0;
+    finished = false;
+    highlightStep(0);
+    document.getElementById('algoLog').innerHTML = 'Sẵn sàng chạy với <b>N = ' + N + '</b>. Bấm <b>"Chạy 1 bước"</b> để bắt đầu.';
+    document.getElementById('traceBody').innerHTML = '<tr><td colspan="5" style="color: #64748b;">Chưa có dữ liệu chạy...</td></tr>';
+  }
+
+  function stepAlgo() {
+    if (finished) return;
+    const log = document.getElementById('algoLog');
+    const tbody = document.getElementById('traceBody');
+
+    if (currentStep === 0) {
+      currentStep = 1;
+      highlightStep(1);
+      log.innerHTML = `<b>Bước 1:</b> Khởi tạo <code>N = ${N}</code>, tổng <code>S = 0</code>, biến đếm <code>i = 1</code>.`;
+      tbody.innerHTML = '';
+    } else if (currentStep === 1 || currentStep === 4) {
+      currentStep = 2;
+      highlightStep(2);
+      if (iVal <= N) {
+        log.innerHTML = `<b>Bước 2:</b> Kiểm tra <code>i ≤ N</code> (${iVal} ≤ ${N}) → <b>Đúng</b>. Đi tiếp xuống Bước 3.`;
+      } else {
+        log.innerHTML = `<b>Bước 2:</b> Kiểm tra <code>i ≤ N</code> (${iVal} ≤ ${N}) → <b>Sai</b>. Thoát vòng lặp, nhảy tới Bước 5.`;
+      }
+    } else if (currentStep === 2) {
+      if (iVal <= N) {
+        currentStep = 3;
+        highlightStep(3);
+        loopIter++;
+        const isEven = (iVal % 2 === 0);
+        if (isEven) {
+          sVal += iVal;
+          log.innerHTML = `<b>Bước 3:</b> Số <code>i = ${iVal}</code> chia hết cho 2 → Cộng vào tổng: <code>S = ${sVal}</code>.`;
+        } else {
+          log.innerHTML = `<b>Bước 3:</b> Số <code>i = ${iVal}</code> không chia hết cho 2 → Bỏ qua, giữ nguyên <code>S = ${sVal}</code>.`;
+        }
+        const row = `<tr>
+          <td>Lần ${loopIter}</td>
+          <td><b>${iVal}</b></td>
+          <td style="color:#15803d;">Đúng (${iVal} ≤ ${N})</td>
+          <td>${isEven ? '<b style="color:#0f766e;">Có (Cộng)</b>' : 'Không'}</td>
+          <td><b>${sVal}</b></td>
+        </tr>`;
+        tbody.insertAdjacentHTML('beforeend', row);
+      } else {
+        currentStep = 5;
+        highlightStep(5);
+        finished = true;
+        log.innerHTML = `🎉 <b>Bước 5 (Kết thúc):</b> Tổng các số chẵn từ 1 đến ${N} là <b>S = ${sVal}</b>.`;
+      }
+    } else if (currentStep === 3) {
+      currentStep = 4;
+      highlightStep(4);
+      iVal++;
+      log.innerHTML = `<b>Bước 4:</b> Tăng biến đếm <code>i</code> lên 1 đơn vị → <code>i = ${iVal}</code>. Quay lại Bước 2.`;
+    }
+  }
+
+  function runAllAlgo() {
+    if (finished) resetAlgo();
+    let guard = 0;
+    while (!finished && guard < 60) {
+      stepAlgo();
+      guard++;
+    }
+  }
+
+  /* ================= TAB 2: ROBOT SANDBOX ================= */
+  // 0: empty, 1: wall, 2: goal
+  const mapLayout = [
+    [0, 0, 0, 1, 0],
+    [1, 1, 0, 1, 0],
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 0],
+    [0, 0, 0, 0, 2]
+  ];
+
+  let robotPos = { r: 0, c: 0 };
+  let robotDir = 'right'; // 'right' or 'down'
+  let visitedCells = ['0,0'];
+  let robotTimer = null;
+
+  function renderRobotGrid() {
+    const board = document.getElementById('robotGrid');
+    board.innerHTML = '';
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const div = document.createElement('div');
+        div.className = 'cell';
+        if (mapLayout[r][c] === 1) {
+          div.classList.add('wall');
+          div.textContent = '🧱';
+        } else if (mapLayout[r][c] === 2) {
+          div.classList.add('goal');
+          div.textContent = '♻️';
+        } else if (visitedCells.includes(`${r},${c}`)) {
+          div.classList.add('visited');
+        }
+
+        if (robotPos.r === r && robotPos.c === c) {
+          div.textContent = '🤖';
+        }
+        board.appendChild(div);
+      }
+    }
+  }
+
+  function resetRobot() {
+    if (robotTimer) clearInterval(robotTimer);
+    robotPos = { r: 0, c: 0 };
+    robotDir = 'right';
+    visitedCells = ['0,0'];
+    document.getElementById('robotFeedback').style.display = 'none';
+    renderRobotGrid();
+  }
+
+  function runRobot() {
+    resetRobot();
+    const maxSteps = parseInt(document.getElementById('loopCount').value, 10);
+    const blockedAct = document.getElementById('ifBlockedAction').value;
+    const clearAct = document.getElementById('ifClearAction').value;
+    const fb = document.getElementById('robotFeedback');
+
+    let step = 0;
+    robotTimer = setInterval(() => {
+      if (step >= maxSteps) {
+        clearInterval(robotTimer);
+        if (mapLayout[robotPos.r][robotPos.c] === 2) {
+          fb.className = 'feedback ok';
+          fb.textContent = '🎉 Xuất sắc! Robot đã dùng đúng cấu trúc lặp và rẽ nhánh để về tới thùng rác xanh!';
+        } else {
+          fb.className = 'feedback err';
+          fb.textContent = '❌ Hết số lần lặp nhưng Robot chưa tới đích. Thử tăng số lần lặp lên 8 hoặc chỉnh lại nhánh rẽ nhé!';
+        }
+        return;
+      }
+
+      // Check cell ahead
+      let nr = robotPos.r + (robotDir === 'down' ? 1 : 0);
+      let nc = robotPos.c + (robotDir === 'right' ? 1 : 0);
+      const isBlocked = (nr >= 5 || nc >= 5 || mapLayout[nr][nc] === 1);
+
+      if (isBlocked) {
+        if (blockedAct === 'right') {
+          robotDir = (robotDir === 'right') ? 'down' : 'right';
+        } else if (blockedAct === 'left') {
+          robotDir = (robotDir === 'right') ? 'up' : 'right';
+        }
+      } else {
+        if (clearAct === 'move') {
+          robotPos = { r: nr, c: nc };
+          visitedCells.push(`${nr},${nc}`);
+        }
+      }
+
+      renderRobotGrid();
+      step++;
+
+      if (mapLayout[robotPos.r][robotPos.c] === 2) {
+        clearInterval(robotTimer);
+        fb.className = 'feedback ok';
+        fb.textContent = `🎉 Tuyệt vời! Robot đã về đích thành công sau ${step} bước lặp!`;
+      }
+    }, 350);
+  }
+
+  /* ================= TAB 3: AI ERROR & QUIZ ================= */
+  function checkAICase(caseNum, correctVal, explanation) {
+    const selected = document.querySelector(`input[name="ai${caseNum}"]:checked`);
+    const fb = document.getElementById(`aiFeedback${caseNum}`);
+    if (!selected) {
+      fb.className = 'feedback err';
+      fb.textContent = '⚠️ Em hãy chọn một bước bị sai trong thuật toán!';
+      return;
+    }
+    if (selected.value === correctVal) {
+      fb.className = 'feedback ok';
+      fb.textContent = '✅ ' + explanation;
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = '❌ Bước này vẫn hợp lý. Em hãy kiểm tra kỹ luồng chạy của vòng lặp hoặc câu lệnh rẽ nhánh nhé!';
+    }
+  }
+
+  function gradeQuiz() {
+    let score = 0;
+    const q1 = document.querySelector('input[name="q1"]:checked');
+    const q2 = document.querySelector('input[name="q2"]:checked');
+    const q3 = document.querySelector('input[name="q3"]:checked');
+    const q4 = parseInt(document.getElementById('q4Input').value, 10);
+
+    if (q1 && q1.value === 'C') score += 2.5;
+    if (q2 && q2.value === 'B') score += 2.5;
+    if (q3 && q3.value === 'S') score += 2.5;
+    if (q4 === 12) score += 2.5;
+
+    const banner = document.getElementById('quizScoreBanner');
+    banner.style.display = 'block';
+    banner.innerHTML = `📊 Kết quả luyện tập Tin học 9: <span style="font-size:1.2rem; color:#15803d;">${score}/10 điểm</span><br>
+    <span style="font-weight:400; font-size:0.9rem; color:#334155;">Đáp án chuẩn: Câu 1: C | Câu 2: B (1 + 2 + 3 = 6) | Câu 3: Sai | Câu 4: 12 (2 + 4 + 6 = 12).</span>`;
+  }
+
+  window.addEventListener('load', () => {
+    resetAlgo();
+    renderRobotGrid();
+  });
+</script>
+</body>
+</html>
